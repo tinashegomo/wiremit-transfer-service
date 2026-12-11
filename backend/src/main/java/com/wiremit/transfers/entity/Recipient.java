@@ -16,24 +16,26 @@ import java.util.UUID;
 @Setter
 @NoArgsConstructor
 public class Recipient {
+
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     @Setter(AccessLevel.NONE)
+    @Column(name = "recipient_id")
     private UUID recipientId;
 
-    @Column(nullable = false, length = 100)
+    @Column(name = "first_name", nullable = false, length = 100)
     private String firstName;
 
-    @Column(nullable = false, length = 100)
+    @Column(name = "last_name", nullable = false, length = 100)
     private String lastName;
 
-    @Column(length = 150)
+    @Column(name = "email", length = 150)
     private String email;
 
-    @Column(length = 30)
+    @Column(name = "phone_number", length = 30)
     private String phoneNumber;
 
-    @Column(nullable = false)
+    @Column(name = "created_at", nullable = false, updatable = false)
     @Setter(AccessLevel.NONE)
     private LocalDateTime createdAt;
 
@@ -43,9 +45,9 @@ public class Recipient {
     }
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "customer_id", referencedColumnName = "customerId",nullable = false)
+    @JoinColumn(name = "customer_id", referencedColumnName = "customer_id", nullable = false)
     private Customer customer;
 
-    @OneToMany(mappedBy = "recipient",  orphanRemoval = true, cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "recipient", orphanRemoval = true, cascade = CascadeType.ALL)
     private List<Transfer> transfers;
 }

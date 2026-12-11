@@ -1,3 +1,4 @@
+
 package com.wiremit.transfers.entity;
 
 import com.wiremit.transfers.enums.TransferStatus;
@@ -9,7 +10,6 @@ import lombok.Setter;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.time.OffsetDateTime;
 import java.util.UUID;
 
 @Entity
@@ -18,24 +18,26 @@ import java.util.UUID;
 @Getter
 @Setter
 public class Transfer {
+
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
+    @Column(name = "transfer_id")
     private UUID transferId;
 
-    @Column(nullable = false, precision = 12, scale = 2)
+    @Column(name = "amount", nullable = false, precision = 12, scale = 2)
     private BigDecimal amount;
 
-    @Column(nullable = false, precision = 12, scale = 2)
+    @Column(name = "fee", nullable = false, precision = 12, scale = 2)
     private BigDecimal fee;
 
-    @Column(nullable = false, precision = 12, scale = 2)
+    @Column(name = "total", nullable = false, precision = 12, scale = 2)
     private BigDecimal total;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 20)
+    @Column(name = "status", nullable = false, length = 20)
     private TransferStatus status;
 
-    @Column(nullable = false)
+    @Column(name = "created_at", nullable = false, updatable = false)
     @Setter(AccessLevel.NONE)
     private LocalDateTime createdAt;
 
@@ -45,10 +47,10 @@ public class Transfer {
     }
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "customer_id", referencedColumnName = "customerId",nullable = false)
+    @JoinColumn(name = "customer_id", referencedColumnName = "customer_id", nullable = false)
     private Customer customer;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "recipient_id", referencedColumnName = "recipientId",nullable = false)
+    @JoinColumn(name = "recipient_id", referencedColumnName = "recipient_id", nullable = false)
     private Recipient recipient;
 }
