@@ -1,0 +1,65 @@
+services:
+
+  # ==========================================
+  # POSTGRESQL DATABASE
+  # ==========================================
+
+  db:
+    image: postgres:17
+    container_name: wiremit-database
+
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+
+    ports:
+      - "5432:5432"
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./src/main/resources/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./src/main/resources/data.sql:/docker-entrypoint-initdb.d/02-data.sql:ro
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+
+  # ==========================================
+  # SPRING BOOT API
+  # ==========================================
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    container_name: wiremit-api
+
+    restart: unless-stopped
+
+    ports:
+      - "8080:8080"
+
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/${POSTGRES_DB}
+      DB_USERNAME: ${POSTGRES_USER}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      SERVER_PORT: 8080
+
+    depends_on:
+      db:
+        condition: service_healthy
+
+
+# ==========================================
+# PERSISTENT DATABASE STORAGE
+# ==========================================
+
+volumes:
+  postgres_data:
