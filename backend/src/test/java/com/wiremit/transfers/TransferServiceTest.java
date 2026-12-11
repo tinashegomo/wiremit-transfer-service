@@ -1,3 +1,4 @@
+
 package com.wiremit.transfers;
 
 import com.wiremit.transfers.dto.request.TransferRequestDTO;
@@ -14,9 +15,11 @@ import com.wiremit.transfers.repository.RecipientRepository;
 import com.wiremit.transfers.repository.TransferRepository;
 import com.wiremit.transfers.service.FeeCalculationService;
 import com.wiremit.transfers.service.TransferService;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -65,9 +68,6 @@ class TransferServiceTest {
 
         customer = mock(Customer.class);
         recipient = mock(Recipient.class);
-
-        when(customer.getCustomerId()).thenReturn(customerId);
-        when(recipient.getCustomer()).thenReturn(customer);
     }
 
     // 1. Successfully create a transfer
@@ -80,6 +80,9 @@ class TransferServiceTest {
                 recipientId,
                 new BigDecimal("50.00")
         );
+
+        when(customer.getCustomerId()).thenReturn(customerId);
+        when(recipient.getCustomer()).thenReturn(customer);
 
         when(customerRepository.findById(customerId))
                 .thenReturn(Optional.of(customer));
@@ -181,6 +184,9 @@ class TransferServiceTest {
         UUID anotherCustomerId = UUID.randomUUID();
 
         Customer anotherCustomer = mock(Customer.class);
+
+        when(customer.getCustomerId())
+                .thenReturn(customerId);
 
         when(anotherCustomer.getCustomerId())
                 .thenReturn(anotherCustomerId);
