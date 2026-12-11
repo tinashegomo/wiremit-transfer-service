@@ -7,5 +7,10 @@ import java.util.Optional;
 import java.util.UUID;
 
 public interface RecipientRepository extends JpaRepository<Recipient, UUID> {
-    Optional<Recipient> findByRecipientIdAndCustomerId(UUID recipientId, UUID customerId);
+
+    Optional<Recipient> findByRecipientIdAndCustomer_CustomerId(
+            UUID recipientId,
+            UUID customerId
+    );
+
 }
