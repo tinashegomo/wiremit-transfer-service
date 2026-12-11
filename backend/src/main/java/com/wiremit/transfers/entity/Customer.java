@@ -43,6 +43,6 @@ public class Customer {
     @OneToMany(mappedBy = "customer",  orphanRemoval = true, cascade = CascadeType.ALL)
     private List<Recipient> recipients;
 
-    @OneToMany(mappedBy = "recipient",  orphanRemoval = true, cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "customer",  orphanRemoval = true, cascade = CascadeType.ALL)
     private List<Transfer> transfers;
 }
