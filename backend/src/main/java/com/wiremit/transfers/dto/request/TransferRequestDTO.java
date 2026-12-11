@@ -1,4 +1,4 @@
-package com.wiremit.transfers.dto;
+package com.wiremit.transfers.dto.request;
 
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;

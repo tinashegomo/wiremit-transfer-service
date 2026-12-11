@@ -1,4 +1,4 @@
-package com.wiremit.transfers.dto;
+package com.wiremit.transfers.dto.response;
 
 import com.wiremit.transfers.enums.TransferStatus;
 
