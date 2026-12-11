@@ -7,6 +7,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.UUID;
 
 @Entity
@@ -14,11 +15,11 @@ import java.util.UUID;
 @Getter
 @Setter
 @NoArgsConstructor
-public class Recepient {
+public class Recipient {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     @Setter(AccessLevel.NONE)
-    private UUID recepientId;
+    private UUID recipientId;
 
     @Column(nullable = false, length = 100)
     private String firstName;
@@ -44,4 +45,7 @@ public class Recepient {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "customer_id", referencedColumnName = "customerId",nullable = false)
     private Customer customer;
+
+    @OneToMany(mappedBy = "recipient",  orphanRemoval = true, cascade = CascadeType.ALL)
+    private List<Transfer> transfers;
 }
