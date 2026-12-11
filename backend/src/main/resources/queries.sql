@@ -1,21 +1,41 @@
-/*Query A: Pending transfers older than one hour*/
+
+-- ==========================================
+-- WIREMIT TRANSFER SERVICE
+-- ASSESSMENT QUERIES
+-- UUID VERSION
+-- ==========================================
+
+
+-- ==========================================
+-- QUERY A:
+-- PENDING TRANSFERS OLDER THAN ONE HOUR
+-- Include customer and recipient names
+-- ==========================================
+
 SELECT
-    t.id AS transfer_id,
+    t.transfer_id,
+
     c.first_name || ' ' || c.last_name AS customer_name,
+
     r.first_name || ' ' || r.last_name AS recipient_name,
+
     t.amount,
+
     t.fee,
+
     t.total,
+
     t.status,
+
     t.created_at
 
 FROM transfers t
 
 JOIN customers c
-    ON t.customer_id = c.id
+    ON t.customer_id = c.customer_id
 
 JOIN recipients r
-    ON t.recipient_id = r.id
+    ON t.recipient_id = r.recipient_id
    AND t.customer_id = r.customer_id
 
 WHERE t.status = 'PENDING'
@@ -25,9 +45,15 @@ AND t.created_at < CURRENT_TIMESTAMP - INTERVAL '1 hour'
 ORDER BY t.created_at ASC;
 
 
-/*Query B: Total amount and fees per customer for this month*/
+-- ==========================================
+-- QUERY B:
+-- TOTAL AMOUNT AND FEES PER CUSTOMER
+-- FOR THE CURRENT MONTH
+-- HIGHEST TOTAL AMOUNT FIRST
+-- ==========================================
+
 SELECT
-    c.id AS customer_id,
+    c.customer_id,
 
     c.first_name || ' ' || c.last_name AS customer_name,
 
@@ -38,7 +64,7 @@ SELECT
 FROM customers c
 
 LEFT JOIN transfers t
-    ON c.id = t.customer_id
+    ON c.customer_id = t.customer_id
 
    AND t.created_at >= DATE_TRUNC('month', CURRENT_TIMESTAMP)
 
@@ -46,18 +72,25 @@ LEFT JOIN transfers t
                           + INTERVAL '1 month'
 
 GROUP BY
-    c.id,
+    c.customer_id,
     c.first_name,
     c.last_name
 
 ORDER BY total_amount DESC;
 
 
-/*Query C: Customers who have never sent a transfer*/
+-- ==========================================
+-- QUERY C:
+-- CUSTOMERS WHO HAVE NEVER SENT A TRANSFER
+-- ==========================================
+
 SELECT
-    c.id,
+    c.customer_id,
+
     c.first_name,
+
     c.last_name,
+
     c.email
 
 FROM customers c
@@ -68,9 +101,6 @@ WHERE NOT EXISTS (
 
     FROM transfers t
 
-    WHERE t.customer_id = c.id
+    WHERE t.customer_id = c.customer_id
 
 );
-
-
-

@@ -1,11 +1,17 @@
+-- ==========================================
+-- WIREMIT TRANSFER SERVICE
+-- DATABASE SCHEMA
+-- UUID VERSION
+-- ==========================================
+
 
 -- ==========================================
--- WIReMIT TRANSFER SERVICE
--- DATABASE SCHEMA
+-- CUSTOMERS TABLE
 -- ==========================================
 
 CREATE TABLE customers (
-    id BIGSERIAL PRIMARY KEY,
+
+    customer_id UUID PRIMARY KEY,
 
     first_name VARCHAR(100) NOT NULL,
 
@@ -13,14 +19,19 @@ CREATE TABLE customers (
 
     email VARCHAR(150) NOT NULL UNIQUE,
 
-    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 
-CREATE TABLE recipients (
-    id BIGSERIAL PRIMARY KEY,
+-- ==========================================
+-- RECIPIENTS TABLE
+-- ==========================================
 
-    customer_id BIGINT NOT NULL,
+CREATE TABLE recipients (
+
+    recipient_id UUID PRIMARY KEY,
+
+    customer_id UUID NOT NULL,
 
     first_name VARCHAR(100) NOT NULL,
 
@@ -30,23 +41,28 @@ CREATE TABLE recipients (
 
     phone_number VARCHAR(30),
 
-    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT fk_recipient_customer
         FOREIGN KEY (customer_id)
-        REFERENCES customers(id),
+        REFERENCES customers(customer_id),
 
     CONSTRAINT uq_recipient_customer
-        UNIQUE (id, customer_id)
+        UNIQUE (recipient_id, customer_id)
 );
 
 
+-- ==========================================
+-- TRANSFERS TABLE
+-- ==========================================
+
 CREATE TABLE transfers (
-    id BIGSERIAL PRIMARY KEY,
 
-    customer_id BIGINT NOT NULL,
+    transfer_id UUID PRIMARY KEY,
 
-    recipient_id BIGINT NOT NULL,
+    customer_id UUID NOT NULL,
+
+    recipient_id UUID NOT NULL,
 
     amount NUMERIC(12, 2) NOT NULL,
 
@@ -56,15 +72,15 @@ CREATE TABLE transfers (
 
     status VARCHAR(20) NOT NULL DEFAULT 'PENDING',
 
-    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT fk_transfer_customer
         FOREIGN KEY (customer_id)
-        REFERENCES customers(id),
+        REFERENCES customers(customer_id),
 
     CONSTRAINT fk_transfer_recipient_owner
         FOREIGN KEY (recipient_id, customer_id)
-        REFERENCES recipients(id, customer_id),
+        REFERENCES recipients(recipient_id, customer_id),
 
     CONSTRAINT chk_transfer_amount
         CHECK (amount >= 10.00 AND amount <= 1000.00),
@@ -87,7 +103,9 @@ CREATE TABLE transfers (
 );
 
 
--- Helpful indexes for common queries
+-- ==========================================
+-- INDEXES
+-- ==========================================
 
 CREATE INDEX idx_transfers_customer_id
     ON transfers(customer_id);
