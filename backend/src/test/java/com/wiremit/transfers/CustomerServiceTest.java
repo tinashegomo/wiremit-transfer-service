@@ -47,15 +47,39 @@ class CustomerServiceTest {
                 "john@example.com"
         );
 
+        UUID customerId = UUID.randomUUID();
+
+        Customer customer = mock(Customer.class);
+
+        CustomerResponseDTO response = new CustomerResponseDTO(
+                customerId,
+                "John",
+                "Moyo",
+                "john@example.com",
+                null
+        );
+
         when(customerRepository.findByEmail("john@example.com"))
                 .thenReturn(Optional.empty());
 
-        when(customerRepository.save(any(Customer.class)))
-                .thenAnswer(invocation -> invocation.getArgument(0));
+        when(customerMapper.toEntity(request))
+                .thenReturn(customer);
 
-        customerService.createCustomer(request);
+        when(customerRepository.save(customer))
+                .thenReturn(customer);
 
-        verify(customerRepository).save(any(Customer.class));
+        when(customerMapper.toResponse(customer))
+                .thenReturn(response);
+
+        CustomerResponseDTO result = customerService.createCustomer(request);
+
+        assertNotNull(result);
+        assertEquals(customerId, result.customerId());
+        assertEquals("John", result.firstName());
+        assertEquals("Moyo", result.lastName());
+        assertEquals("john@example.com", result.email());
+
+        verify(customerRepository).save(customer);
     }
 
     // 2. Reject duplicate email
