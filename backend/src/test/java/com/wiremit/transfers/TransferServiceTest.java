@@ -108,25 +108,11 @@ class TransferServiceTest {
         assertEquals(customer, savedTransfer.getCustomer());
         assertEquals(recipient, savedTransfer.getRecipient());
 
-        assertEquals(
-                new BigDecimal("50.00"),
-                savedTransfer.getAmount()
-        );
+        assertEquals(new BigDecimal("50.00"), savedTransfer.getAmount());
+        assertEquals(new BigDecimal("2.00"), savedTransfer.getFee());
+        assertEquals(new BigDecimal("52.00"), savedTransfer.getTotal());
 
-        assertEquals(
-                new BigDecimal("2.00"),
-                savedTransfer.getFee()
-        );
-
-        assertEquals(
-                new BigDecimal("52.00"),
-                savedTransfer.getTotal()
-        );
-
-        assertEquals(
-                TransferStatus.PENDING,
-                savedTransfer.getStatus()
-        );
+        assertEquals(TransferStatus.PENDING, savedTransfer.getStatus());
     }
 
     // 2. Customer does not exist
@@ -185,14 +171,9 @@ class TransferServiceTest {
 
         Customer anotherCustomer = mock(Customer.class);
 
-        when(customer.getCustomerId())
-                .thenReturn(customerId);
-
-        when(anotherCustomer.getCustomerId())
-                .thenReturn(anotherCustomerId);
-
-        when(recipient.getCustomer())
-                .thenReturn(anotherCustomer);
+        when(customer.getCustomerId()).thenReturn(customerId);
+        when(anotherCustomer.getCustomerId()).thenReturn(anotherCustomerId);
+        when(recipient.getCustomer()).thenReturn(anotherCustomer);
 
         TransferRequestDTO request = new TransferRequestDTO(
                 customerId,
@@ -225,6 +206,9 @@ class TransferServiceTest {
                 new BigDecimal("5.00")
         );
 
+        when(customer.getCustomerId()).thenReturn(customerId);
+        when(recipient.getCustomer()).thenReturn(customer);
+
         when(customerRepository.findById(customerId))
                 .thenReturn(Optional.of(customer));
 
@@ -250,6 +234,9 @@ class TransferServiceTest {
                 new BigDecimal("1500.00")
         );
 
+        when(customer.getCustomerId()).thenReturn(customerId);
+        when(recipient.getCustomer()).thenReturn(customer);
+
         when(customerRepository.findById(customerId))
                 .thenReturn(Optional.of(customer));
 
@@ -274,6 +261,9 @@ class TransferServiceTest {
                 recipientId,
                 new BigDecimal("50.123")
         );
+
+        when(customer.getCustomerId()).thenReturn(customerId);
+        when(recipient.getCustomer()).thenReturn(customer);
 
         when(customerRepository.findById(customerId))
                 .thenReturn(Optional.of(customer));
@@ -310,7 +300,6 @@ class TransferServiceTest {
         transferService.cancelTransfer(transferId);
 
         verify(transfer).setStatus(TransferStatus.CANCELLED);
-
         verify(transferRepository).save(transfer);
     }
 
